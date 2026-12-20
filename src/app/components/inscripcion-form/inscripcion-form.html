@@ -1,0 +1,79 @@
+<form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+  <div class="row g-3">
+    <!-- Datos personales -->
+    <div class="col-md-6">
+      <label for="nombre" class="form-label">Nombre</label>
+      <input id="nombre" type="text" class="form-control" formControlName="nombre" autocomplete="given-name">
+    </div>
+
+    <div class="col-md-6">
+      <label for="apellidos" class="form-label">Apellidos</label>
+      <input id="apellidos" type="text" class="form-control" formControlName="apellidos" autocomplete="family-name">
+    </div>
+
+    <div class="col-md-6">
+      <label for="dni" class="form-label">DNI</label>
+      <input id="dni" type="text" class="form-control text-uppercase" formControlName="dni" placeholder="12345678Z" maxlength="9">
+    </div>
+
+    <div class="col-md-6">
+      <label for="fechaNacimiento" class="form-label">Fecha de nacimiento</label>
+      <input id="fechaNacimiento" type="date" class="form-control" formControlName="fechaNacimiento">
+    </div>
+
+    <div class="col-md-6">
+      <label for="email" class="form-label">Correo electrónico</label>
+      <input id="email" type="email" class="form-control" formControlName="email" placeholder="nombre@correo.com" autocomplete="email">
+    </div>
+
+    <div class="col-md-6">
+      <label for="telefono" class="form-label">Teléfono</label>
+      <input id="telefono" type="tel" class="form-control" formControlName="telefono" placeholder="612345678" maxlength="9" autocomplete="tel">
+    </div>
+
+    <!-- Datos del curso -->
+    <div class="col-md-6">
+      <label for="curso" class="form-label">Curso</label>
+      <select id="curso" class="form-select" formControlName="curso">
+        <option value="" disabled>Selecciona un curso...</option>
+        @for (curso of cursos; track curso.id) {
+          <option [value]="curso.id">
+            {{ curso.nombre }} - {{ curso.horas }} h - {{ curso.precio }} €
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="col-md-6">
+      <fieldset>
+        <legend class="form-label fs-6 mb-2">Modalidad</legend>
+        <div class="form-check form-check-inline">
+          <input id="presencial" class="form-check-input" type="radio" value="presencial" formControlName="modalidad">
+          <label class="form-check-label" for="presencial">Presencial</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input id="online" class="form-check-input" type="radio" value="online" formControlName="modalidad">
+          <label class="form-check-label" for="online">Online</label>
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- Condiciones -->
+    <div class="col-12">
+      <div class="form-check">
+        <input id="condiciones" class="form-check-input" type="checkbox" formControlName="condiciones">
+        <label class="form-check-label" for="condiciones">He leído y acepto las condiciones de inscripción</label>
+      </div>
+    </div>
+
+    <div class="col-12 d-grid d-sm-flex justify-content-sm-end">
+      <button type="submit" class="btn btn-primary px-4">Enviar inscripción</button>
+    </div>
+  </div>
+</form>
+
+<!-- Vista previa temporal: muestra el valor del formulario en tiempo real -->
+<div class="mt-4">
+  <h3 class="h6 text-secondary">Vista previa del formulario (temporal)</h3>
+  <pre class="bg-light border rounded p-3 small mb-0">{{ form.value | json }}</pre>
+</div>
