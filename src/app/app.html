@@ -1,5 +1,47 @@
-<div class="container py-5 text-center">
-  <h1 class="display-5 fw-bold text-primary">Inscripción a cursos</h1>
-  <p class="lead text-secondary">Bootstrap funciona correctamente en Angular.</p>
-  <button type="button" class="btn btn-success">Botón de prueba</button>
-</div>
+<nav class="navbar navbar-expand-md navbar-dark bg-primary sticky-top">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="#">🎓 FormaPlus</a>
+    <button
+      class="navbar-toggler"
+      type="button"
+      data-bs-toggle="collapse"
+      data-bs-target="#menu"
+      aria-controls="menu"
+      aria-expanded="false"
+      aria-label="Mostrar menú"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="#formulario">Inscripción</a></li>
+        <li class="nav-item"><a class="nav-link" href="#listado">Inscripciones</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-4">
+  <header class="mb-4">
+    <h1 class="h2 fw-bold">Inscripción a cursos de formación</h1>
+    <p class="text-secondary mb-0">Rellena el formulario para inscribirte en uno de nuestros cursos.</p>
+  </header>
+
+  <section id="formulario" class="card shadow-sm mb-4">
+    <div class="card-header bg-white">
+      <h2 class="h5 mb-0">📝 Datos de inscripción</h2>
+    </div>
+    <div class="card-body">
+      <p class="text-secondary mb-0">Aquí irá el formulario reactivo.</p>
+    </div>
+  </section>
+
+  <section id="listado" class="card shadow-sm">
+    <div class="card-header bg-white">
+      <h2 class="h5 mb-0">📋 Inscripciones realizadas</h2>
+    </div>
+    <div class="card-body">
+      <p class="text-secondary mb-0">Todavía no hay inscripciones.</p>
+    </div>
+  </section>
+</main>

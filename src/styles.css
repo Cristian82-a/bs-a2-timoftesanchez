@@ -1,1 +1,10 @@
-@import 'bootstrap/dist/css/bootstrap.min.css';
+/* Bootstrap se carga desde angular.json (CSS en "styles" y JS en "scripts") */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* Deja espacio para la navbar fija al saltar a una sección */
+section {
+  scroll-margin-top: 80px;
+}
