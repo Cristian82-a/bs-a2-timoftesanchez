@@ -19,11 +19,12 @@
           <th scope="col">Curso</th>
           <th scope="col">Modalidad</th>
           <th scope="col" class="d-none d-md-table-cell">Fecha</th>
+          <th scope="col" class="text-end">Acciones</th>
         </tr>
       </thead>
       <tbody>
         @for (inscripcion of inscripciones(); track inscripcion.id; let i = $index) {
-          <tr>
+          <tr [class.table-danger]="pendienteEliminar() === inscripcion.id">
             <th scope="row">{{ i + 1 }}</th>
             <td>{{ inscripcion.nombre }} {{ inscripcion.apellidos }}</td>
             <td>{{ inscripcion.dni }}</td>
@@ -40,6 +41,21 @@
             </td>
             <td class="d-none d-md-table-cell small">
               {{ inscripcion.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }}
+            </td>
+            <td class="text-end text-nowrap">
+              @if (pendienteEliminar() === inscripcion.id) {
+                <span class="small me-1">¿Eliminar?</span>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Confirmar eliminación">
+                  <button type="button" class="btn btn-danger" (click)="confirmarEliminar(inscripcion.id)">Sí</button>
+                  <button type="button" class="btn btn-outline-secondary" (click)="cancelarEliminar()">No</button>
+                </div>
+              } @else {
+                <button type="button" class="btn btn-sm btn-outline-danger"
+                  [attr.aria-label]="'Eliminar la inscripción de ' + inscripcion.nombre"
+                  (click)="pedirConfirmacion(inscripcion.id)">
+                  🗑️
+                </button>
+              }
             </td>
           </tr>
         }

@@ -25,4 +25,9 @@ export class InscripcionesService {
     this.lista.update(actual => [...actual, nueva]);
     return nueva;
   }
+
+  // Elimina la inscripción con ese id (ampliación)
+  eliminar(id: string): void {
+    this.lista.update(actual => actual.filter(inscripcion => inscripcion.id !== id));
+  }
 }
