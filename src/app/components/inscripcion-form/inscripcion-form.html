@@ -11,11 +11,37 @@
   </div>
 }
 
+<!-- Barra de progreso de los pasos (ampliación) -->
+<div class="mb-4">
+  <div class="d-flex justify-content-between small mb-2">
+    @for (p of pasos; track p.numero) {
+      <span [class.fw-bold]="p.numero === paso()"
+        [class.text-primary]="p.numero <= paso()"
+        [class.text-secondary]="p.numero > paso()">
+        <span class="badge rounded-pill me-1"
+          [class.text-bg-primary]="p.numero <= paso()"
+          [class.text-bg-light]="p.numero > paso()"
+          [class.border]="p.numero > paso()">{{ p.numero }}</span>
+        <span class="d-none d-sm-inline">{{ p.titulo }}</span>
+      </span>
+    }
+  </div>
+  <div class="progress" role="progressbar" aria-label="Progreso del formulario"
+    [attr.aria-valuenow]="porcentaje()" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress-bar progress-bar-striped progress-bar-animated" [style.width.%]="porcentaje()">
+      {{ porcentaje() }} %
+    </div>
+  </div>
+  <p class="small text-secondary mt-2 mb-0">
+    Paso {{ paso() }} de {{ pasos.length }}: <strong>{{ pasoActual().titulo }}</strong>
+  </p>
+</div>
+
 <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
   <p class="small text-secondary">Los campos marcados con <span class="text-danger">*</span> son obligatorios.</p>
 
-  <div class="row g-3">
-    <!-- Nombre -->
+  <!-- PASO 1: Datos personales -->
+  <div class="row g-3" [hidden]="paso() !== 1">
     <div class="col-md-6">
       <label for="nombre" class="form-label">Nombre <span class="text-danger">*</span></label>
       <input id="nombre" type="text" class="form-control" formControlName="nombre" autocomplete="given-name"
@@ -25,7 +51,6 @@
       }
     </div>
 
-    <!-- Apellidos -->
     <div class="col-md-6">
       <label for="apellidos" class="form-label">Apellidos <span class="text-danger">*</span></label>
       <input id="apellidos" type="text" class="form-control" formControlName="apellidos" autocomplete="family-name"
@@ -35,7 +60,6 @@
       }
     </div>
 
-    <!-- DNI -->
     <div class="col-md-6">
       <label for="dni" class="form-label">DNI <span class="text-danger">*</span></label>
       <input id="dni" type="text" class="form-control text-uppercase" formControlName="dni" placeholder="12345678Z" maxlength="9"
@@ -45,7 +69,6 @@
       }
     </div>
 
-    <!-- Fecha de nacimiento -->
     <div class="col-md-6">
       <label for="fechaNacimiento" class="form-label">Fecha de nacimiento <span class="text-danger">*</span></label>
       <input id="fechaNacimiento" type="date" class="form-control" formControlName="fechaNacimiento"
@@ -54,8 +77,10 @@
         <div class="invalid-feedback">{{ mensajeError('fechaNacimiento') }}</div>
       }
     </div>
+  </div>
 
-    <!-- Correo -->
+  <!-- PASO 2: Contacto -->
+  <div class="row g-3" [hidden]="paso() !== 2">
     <div class="col-md-6">
       <label for="email" class="form-label">Correo electrónico <span class="text-danger">*</span></label>
       <input id="email" type="email" class="form-control" formControlName="email" placeholder="nombre@correo.com" autocomplete="email"
@@ -65,7 +90,6 @@
       }
     </div>
 
-    <!-- Teléfono -->
     <div class="col-md-6">
       <label for="telefono" class="form-label">Teléfono <span class="text-danger">*</span></label>
       <input id="telefono" type="tel" class="form-control" formControlName="telefono" placeholder="612345678" maxlength="9" autocomplete="tel"
@@ -74,8 +98,10 @@
         <div class="invalid-feedback">{{ mensajeError('telefono') }}</div>
       }
     </div>
+  </div>
 
-    <!-- Curso -->
+  <!-- PASO 3: Curso y condiciones -->
+  <div class="row g-3" [hidden]="paso() !== 3">
     <div class="col-md-6">
       <label for="curso" class="form-label">Curso <span class="text-danger">*</span></label>
       <select id="curso" class="form-select" formControlName="curso"
@@ -92,7 +118,6 @@
       }
     </div>
 
-    <!-- Modalidad -->
     <div class="col-md-6">
       <fieldset>
         <legend class="form-label fs-6 mb-2">Modalidad <span class="text-danger">*</span></legend>
@@ -107,7 +132,6 @@
       </fieldset>
     </div>
 
-    <!-- Condiciones -->
     <div class="col-12">
       <div class="form-check">
         <input id="condiciones" class="form-check-input" type="checkbox" formControlName="condiciones"
@@ -120,13 +144,25 @@
         }
       </div>
     </div>
+  </div>
 
-    <!-- Botón de envío: desactivado mientras el formulario no sea válido -->
-    <div class="col-12 d-flex flex-column flex-sm-row justify-content-sm-end align-items-sm-center gap-2">
-      @if (form.invalid) {
-        <small class="text-secondary">Completa correctamente todos los campos para poder enviar.</small>
+  <!-- Botones de navegación entre pasos -->
+  <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mt-4">
+    <div>
+      @if (paso() > 1) {
+        <button type="button" class="btn btn-outline-secondary w-100" (click)="anterior()">← Anterior</button>
       }
-      <button type="submit" class="btn btn-primary px-4" [disabled]="form.invalid">Enviar inscripción</button>
+    </div>
+
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-2">
+      @if (esUltimoPaso()) {
+        @if (form.invalid) {
+          <small class="text-secondary">Completa correctamente todos los campos para poder enviar.</small>
+        }
+        <button type="submit" class="btn btn-primary px-4" [disabled]="form.invalid">Enviar inscripción</button>
+      } @else {
+        <button type="button" class="btn btn-primary px-4" (click)="siguiente()">Siguiente →</button>
+      }
     </div>
   </div>
 </form>

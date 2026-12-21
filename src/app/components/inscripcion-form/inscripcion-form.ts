@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CURSOS, buscarCurso } from '../../data/cursos';
@@ -10,6 +10,19 @@ import { Inscripcion } from '../../models/inscripcion';
 declare const bootstrap: any;
 
 const EDAD_MINIMA = 16;
+
+// Pasos del formulario (ampliación): cada paso agrupa varios campos
+interface Paso {
+  numero: number;
+  titulo: string;
+  campos: string[];
+}
+
+const PASOS: Paso[] = [
+  { numero: 1, titulo: 'Datos personales', campos: ['nombre', 'apellidos', 'dni', 'fechaNacimiento'] },
+  { numero: 2, titulo: 'Contacto', campos: ['email', 'telefono'] },
+  { numero: 3, titulo: 'Curso y condiciones', campos: ['curso', 'modalidad', 'condiciones'] }
+];
 
 // Patrones de formato
 const PATRON_DNI = /^\d{8}[A-Za-z]$/;
@@ -54,6 +67,13 @@ export class InscripcionForm {
   // Última inscripción enviada (para el modal y el alert)
   readonly ultimaInscripcion = signal<Inscripcion | null>(null);
   readonly mostrarExito = signal(false);
+
+  // ----- Formulario en varios pasos (ampliación) -----
+  readonly pasos = PASOS;
+  readonly paso = signal(1);
+  readonly pasoActual = computed(() => PASOS[this.paso() - 1]);
+  readonly porcentaje = computed(() => Math.round((this.paso() / PASOS.length) * 100));
+  readonly esUltimoPaso = computed(() => this.paso() === PASOS.length);
 
   readonly form = new FormGroup({
     nombre: new FormControl('', {
@@ -128,6 +148,22 @@ export class InscripcionForm {
     return 'El valor introducido no es válido.';
   }
 
+  // ----- Navegación entre pasos -----
+  // Solo deja avanzar si todos los campos del paso actual son válidos
+  siguiente(): void {
+    const campos = this.pasoActual().campos;
+    campos.forEach(campo => this.form.get(campo)?.markAsTouched());
+
+    const pasoValido = campos.every(campo => this.form.get(campo)?.valid);
+    if (!pasoValido) return;
+
+    this.paso.update(p => Math.min(p + 1, PASOS.length));
+  }
+
+  anterior(): void {
+    this.paso.update(p => Math.max(p - 1, 1));
+  }
+
   // Ayudas para mostrar datos en el modal y en el alert
   nombreCurso(id: string): string {
     return buscarCurso(id)?.nombre ?? id;
@@ -143,6 +179,11 @@ export class InscripcionForm {
   }
 
   enviar(): void {
+    // Si se pulsa Intro antes del último paso, solo avanza de paso
+    if (!this.esUltimoPaso()) {
+      this.siguiente();
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -154,8 +195,9 @@ export class InscripcionForm {
     this.ultimaInscripcion.set(nueva);
     this.mostrarExito.set(true);
 
-    // 3. Vacía el formulario
+    // 3. Vacía el formulario y vuelve al primer paso
     this.form.reset();
+    this.paso.set(1);
 
     // 4. Abre el modal con el JavaScript de Bootstrap
     bootstrap.Modal.getOrCreateInstance(this.modalResumen().nativeElement).show();
