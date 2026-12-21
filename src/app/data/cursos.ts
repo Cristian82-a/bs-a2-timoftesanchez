@@ -13,3 +13,8 @@ export const CURSOS: Curso[] = [
   { id: 'figma', nombre: 'Diseño de interfaces con Figma', horas: 25, precio: 75 },
   { id: 'git', nombre: 'Control de versiones con Git y GitHub', horas: 20, precio: 60 }
 ];
+
+// Devuelve el curso que tiene ese id (o undefined si no existe)
+export function buscarCurso(id: string): Curso | undefined {
+  return CURSOS.find(curso => curso.id === id);
+}

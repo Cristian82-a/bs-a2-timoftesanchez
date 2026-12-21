@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { JsonPipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CURSOS } from '../../data/cursos';
 import { dniValidator, edadMinimaValidator } from '../../validators/validadores';
+import { InscripcionesService } from '../../services/inscripciones-service';
 
 const EDAD_MINIMA = 16;
 
@@ -38,6 +39,9 @@ const MENSAJES_FORMATO: Record<string, string> = {
   styleUrl: './inscripcion-form.css'
 })
 export class InscripcionForm {
+  // Servicio compartido donde se guardan las inscripciones
+  private readonly servicio = inject(InscripcionesService);
+
   readonly cursos = CURSOS;
 
   readonly form = new FormGroup({
@@ -118,6 +122,8 @@ export class InscripcionForm {
       this.form.markAllAsTouched();
       return;
     }
-    console.log('Datos del formulario:', this.form.getRawValue());
+    // Guarda la inscripción en el servicio y vacía el formulario
+    this.servicio.agregar(this.form.getRawValue());
+    this.form.reset();
   }
 }

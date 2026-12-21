@@ -1,0 +1,49 @@
+@if (inscripciones().length === 0) {
+  <div class="text-center text-secondary py-4">
+    <div class="display-6 mb-2" aria-hidden="true">📭</div>
+    <p class="mb-0">Todavía no hay inscripciones. Rellena el formulario para añadir la primera.</p>
+  </div>
+} @else {
+  <p class="small text-secondary">
+    Total de inscripciones: <span class="badge text-bg-primary">{{ total() }}</span>
+  </p>
+
+  <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Alumno/a</th>
+          <th scope="col">DNI</th>
+          <th scope="col" class="d-none d-lg-table-cell">Contacto</th>
+          <th scope="col">Curso</th>
+          <th scope="col">Modalidad</th>
+          <th scope="col" class="d-none d-md-table-cell">Fecha</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (inscripcion of inscripciones(); track inscripcion.id; let i = $index) {
+          <tr>
+            <th scope="row">{{ i + 1 }}</th>
+            <td>{{ inscripcion.nombre }} {{ inscripcion.apellidos }}</td>
+            <td>{{ inscripcion.dni }}</td>
+            <td class="d-none d-lg-table-cell small">
+              {{ inscripcion.email }}<br>{{ inscripcion.telefono }}
+            </td>
+            <td>{{ nombreCurso(inscripcion.curso) }}</td>
+            <td>
+              <span class="badge"
+                [class.text-bg-info]="inscripcion.modalidad === 'online'"
+                [class.text-bg-secondary]="inscripcion.modalidad === 'presencial'">
+                {{ inscripcion.modalidad === 'online' ? 'Online' : 'Presencial' }}
+              </span>
+            </td>
+            <td class="d-none d-md-table-cell small">
+              {{ inscripcion.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
