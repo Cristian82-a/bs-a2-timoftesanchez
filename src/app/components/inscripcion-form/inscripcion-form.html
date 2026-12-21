@@ -1,40 +1,72 @@
 <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+  <p class="small text-secondary">Los campos marcados con <span class="text-danger">*</span> son obligatorios.</p>
+
   <div class="row g-3">
-    <!-- Datos personales -->
+    <!-- Nombre -->
     <div class="col-md-6">
-      <label for="nombre" class="form-label">Nombre</label>
-      <input id="nombre" type="text" class="form-control" formControlName="nombre" autocomplete="given-name">
+      <label for="nombre" class="form-label">Nombre <span class="text-danger">*</span></label>
+      <input id="nombre" type="text" class="form-control" formControlName="nombre" autocomplete="given-name"
+        [class.is-invalid]="invalido('nombre')" [class.is-valid]="valido('nombre')">
+      @if (invalido('nombre')) {
+        <div class="invalid-feedback">{{ mensajeError('nombre') }}</div>
+      }
     </div>
 
+    <!-- Apellidos -->
     <div class="col-md-6">
-      <label for="apellidos" class="form-label">Apellidos</label>
-      <input id="apellidos" type="text" class="form-control" formControlName="apellidos" autocomplete="family-name">
+      <label for="apellidos" class="form-label">Apellidos <span class="text-danger">*</span></label>
+      <input id="apellidos" type="text" class="form-control" formControlName="apellidos" autocomplete="family-name"
+        [class.is-invalid]="invalido('apellidos')" [class.is-valid]="valido('apellidos')">
+      @if (invalido('apellidos')) {
+        <div class="invalid-feedback">{{ mensajeError('apellidos') }}</div>
+      }
     </div>
 
+    <!-- DNI -->
     <div class="col-md-6">
-      <label for="dni" class="form-label">DNI</label>
-      <input id="dni" type="text" class="form-control text-uppercase" formControlName="dni" placeholder="12345678Z" maxlength="9">
+      <label for="dni" class="form-label">DNI <span class="text-danger">*</span></label>
+      <input id="dni" type="text" class="form-control text-uppercase" formControlName="dni" placeholder="12345678Z" maxlength="9"
+        [class.is-invalid]="invalido('dni')" [class.is-valid]="valido('dni')">
+      @if (invalido('dni')) {
+        <div class="invalid-feedback">{{ mensajeError('dni') }}</div>
+      }
     </div>
 
+    <!-- Fecha de nacimiento -->
     <div class="col-md-6">
-      <label for="fechaNacimiento" class="form-label">Fecha de nacimiento</label>
-      <input id="fechaNacimiento" type="date" class="form-control" formControlName="fechaNacimiento">
+      <label for="fechaNacimiento" class="form-label">Fecha de nacimiento <span class="text-danger">*</span></label>
+      <input id="fechaNacimiento" type="date" class="form-control" formControlName="fechaNacimiento"
+        [class.is-invalid]="invalido('fechaNacimiento')" [class.is-valid]="valido('fechaNacimiento')">
+      @if (invalido('fechaNacimiento')) {
+        <div class="invalid-feedback">{{ mensajeError('fechaNacimiento') }}</div>
+      }
     </div>
 
+    <!-- Correo -->
     <div class="col-md-6">
-      <label for="email" class="form-label">Correo electrónico</label>
-      <input id="email" type="email" class="form-control" formControlName="email" placeholder="nombre@correo.com" autocomplete="email">
+      <label for="email" class="form-label">Correo electrónico <span class="text-danger">*</span></label>
+      <input id="email" type="email" class="form-control" formControlName="email" placeholder="nombre@correo.com" autocomplete="email"
+        [class.is-invalid]="invalido('email')" [class.is-valid]="valido('email')">
+      @if (invalido('email')) {
+        <div class="invalid-feedback">{{ mensajeError('email') }}</div>
+      }
     </div>
 
+    <!-- Teléfono -->
     <div class="col-md-6">
-      <label for="telefono" class="form-label">Teléfono</label>
-      <input id="telefono" type="tel" class="form-control" formControlName="telefono" placeholder="612345678" maxlength="9" autocomplete="tel">
+      <label for="telefono" class="form-label">Teléfono <span class="text-danger">*</span></label>
+      <input id="telefono" type="tel" class="form-control" formControlName="telefono" placeholder="612345678" maxlength="9" autocomplete="tel"
+        [class.is-invalid]="invalido('telefono')" [class.is-valid]="valido('telefono')">
+      @if (invalido('telefono')) {
+        <div class="invalid-feedback">{{ mensajeError('telefono') }}</div>
+      }
     </div>
 
-    <!-- Datos del curso -->
+    <!-- Curso -->
     <div class="col-md-6">
-      <label for="curso" class="form-label">Curso</label>
-      <select id="curso" class="form-select" formControlName="curso">
+      <label for="curso" class="form-label">Curso <span class="text-danger">*</span></label>
+      <select id="curso" class="form-select" formControlName="curso"
+        [class.is-invalid]="invalido('curso')" [class.is-valid]="valido('curso')">
         <option value="" disabled>Selecciona un curso...</option>
         @for (curso of cursos; track curso.id) {
           <option [value]="curso.id">
@@ -42,11 +74,15 @@
           </option>
         }
       </select>
+      @if (invalido('curso')) {
+        <div class="invalid-feedback">{{ mensajeError('curso') }}</div>
+      }
     </div>
 
+    <!-- Modalidad -->
     <div class="col-md-6">
       <fieldset>
-        <legend class="form-label fs-6 mb-2">Modalidad</legend>
+        <legend class="form-label fs-6 mb-2">Modalidad <span class="text-danger">*</span></legend>
         <div class="form-check form-check-inline">
           <input id="presencial" class="form-check-input" type="radio" value="presencial" formControlName="modalidad">
           <label class="form-check-label" for="presencial">Presencial</label>
@@ -61,19 +97,32 @@
     <!-- Condiciones -->
     <div class="col-12">
       <div class="form-check">
-        <input id="condiciones" class="form-check-input" type="checkbox" formControlName="condiciones">
-        <label class="form-check-label" for="condiciones">He leído y acepto las condiciones de inscripción</label>
+        <input id="condiciones" class="form-check-input" type="checkbox" formControlName="condiciones"
+          [class.is-invalid]="invalido('condiciones')" [class.is-valid]="valido('condiciones')">
+        <label class="form-check-label" for="condiciones">
+          He leído y acepto las condiciones de inscripción <span class="text-danger">*</span>
+        </label>
+        @if (invalido('condiciones')) {
+          <div class="invalid-feedback">{{ mensajeError('condiciones') }}</div>
+        }
       </div>
     </div>
 
-    <div class="col-12 d-grid d-sm-flex justify-content-sm-end">
-      <button type="submit" class="btn btn-primary px-4">Enviar inscripción</button>
+    <!-- Botón de envío: desactivado mientras el formulario no sea válido -->
+    <div class="col-12 d-flex flex-column flex-sm-row justify-content-sm-end align-items-sm-center gap-2">
+      @if (form.invalid) {
+        <small class="text-secondary">Completa correctamente todos los campos para poder enviar.</small>
+      }
+      <button type="submit" class="btn btn-primary px-4" [disabled]="form.invalid">Enviar inscripción</button>
     </div>
   </div>
 </form>
 
-<!-- Vista previa temporal: muestra el valor del formulario en tiempo real -->
+<!-- Vista previa temporal: valor y estado del formulario en tiempo real -->
 <div class="mt-4">
-  <h3 class="h6 text-secondary">Vista previa del formulario (temporal)</h3>
+  <h3 class="h6 text-secondary d-flex align-items-center gap-2">
+    Vista previa del formulario (temporal)
+    <span class="badge" [class.text-bg-success]="form.valid" [class.text-bg-danger]="form.invalid">{{ form.status }}</span>
+  </h3>
   <pre class="bg-light border rounded p-3 small mb-0">{{ form.value | json }}</pre>
 </div>
