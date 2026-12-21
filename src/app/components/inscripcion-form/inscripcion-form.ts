@@ -2,6 +2,9 @@ import { Component } from '@angular/core';
 import { JsonPipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CURSOS } from '../../data/cursos';
+import { dniValidator, edadMinimaValidator } from '../../validators/validadores';
+
+const EDAD_MINIMA = 16;
 
 // Patrones de formato
 const PATRON_DNI = /^\d{8}[A-Za-z]$/;
@@ -48,7 +51,7 @@ export class InscripcionForm {
     }),
     dni: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.pattern(PATRON_DNI)]
+      validators: [Validators.required, Validators.pattern(PATRON_DNI), dniValidator()]
     }),
     email: new FormControl('', {
       nonNullable: true,
@@ -60,7 +63,7 @@ export class InscripcionForm {
     }),
     fechaNacimiento: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required]
+      validators: [Validators.required, edadMinimaValidator(EDAD_MINIMA)]
     }),
     curso: new FormControl('', {
       nonNullable: true,
@@ -97,6 +100,16 @@ export class InscripcionForm {
       return `Debe tener al menos ${errores['minlength'].requiredLength} caracteres.`;
     }
     if (errores['email'] || errores['pattern']) return MENSAJES_FORMATO[campo];
+
+    // Errores de los validadores personalizados
+    if (errores['dniLetra']) {
+      return `La letra del DNI no es correcta. Para ese número debería ser ${errores['dniLetra'].letraCorrecta}.`;
+    }
+    if (errores['fechaFutura']) return 'La fecha de nacimiento no puede ser posterior a hoy.';
+    if (errores['fechaInvalida']) return 'La fecha no es válida.';
+    if (errores['edadMinima']) {
+      return `Debes tener al menos ${errores['edadMinima'].requerida} años para inscribirte (ahora tienes ${errores['edadMinima'].actual}).`;
+    }
     return 'El valor introducido no es válido.';
   }
 
