@@ -1,3 +1,16 @@
+<!-- Alert de éxito: aparece después de enviar una inscripción -->
+@if (mostrarExito()) {
+  <div class="alert alert-success alert-dismissible d-flex align-items-start gap-2" role="alert">
+    <span aria-hidden="true">🎉</span>
+    <div>
+      <strong>¡Inscripción realizada con éxito!</strong>
+      {{ ultimaInscripcion()?.nombre }}, ya estás inscrito/a en
+      <strong>{{ nombreCurso(ultimaInscripcion()?.curso ?? '') }}</strong>.
+    </div>
+    <button type="button" class="btn-close" aria-label="Cerrar aviso" (click)="cerrarAlerta()"></button>
+  </div>
+}
+
 <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
   <p class="small text-secondary">Los campos marcados con <span class="text-danger">*</span> son obligatorios.</p>
 
@@ -118,11 +131,60 @@
   </div>
 </form>
 
-<!-- Vista previa temporal: valor y estado del formulario en tiempo real -->
-<div class="mt-4">
-  <h3 class="h6 text-secondary d-flex align-items-center gap-2">
-    Vista previa del formulario (temporal)
-    <span class="badge" [class.text-bg-success]="form.valid" [class.text-bg-danger]="form.invalid">{{ form.status }}</span>
-  </h3>
-  <pre class="bg-light border rounded p-3 small mb-0">{{ form.value | json }}</pre>
+<!-- Modal de Bootstrap con el resumen de la inscripción -->
+<div #modalResumen class="modal fade" id="modalResumen" tabindex="-1" aria-labelledby="modalResumenTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-success text-white">
+        <h2 class="modal-title h5" id="modalResumenTitulo">✅ Resumen de la inscripción</h2>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+
+      <div class="modal-body">
+        @if (ultimaInscripcion(); as datos) {
+          <dl class="row mb-0">
+            <dt class="col-sm-5">Alumno/a</dt>
+            <dd class="col-sm-7">{{ datos.nombre }} {{ datos.apellidos }}</dd>
+
+            <dt class="col-sm-5">DNI</dt>
+            <dd class="col-sm-7">{{ datos.dni }}</dd>
+
+            <dt class="col-sm-5">Correo</dt>
+            <dd class="col-sm-7 text-break">{{ datos.email }}</dd>
+
+            <dt class="col-sm-5">Teléfono</dt>
+            <dd class="col-sm-7">{{ datos.telefono }}</dd>
+
+            <dt class="col-sm-5">Fecha de nacimiento</dt>
+            <dd class="col-sm-7">
+              {{ datos.fechaNacimiento | date: 'dd/MM/yyyy' }} ({{ edad(datos.fechaNacimiento) }} años)
+            </dd>
+
+            <dt class="col-sm-5">Curso</dt>
+            <dd class="col-sm-7">
+              {{ nombreCurso(datos.curso) }}
+              <div class="small text-secondary">{{ detalleCurso(datos.curso) }}</div>
+            </dd>
+
+            <dt class="col-sm-5">Modalidad</dt>
+            <dd class="col-sm-7">
+              <span class="badge"
+                [class.text-bg-info]="datos.modalidad === 'online'"
+                [class.text-bg-secondary]="datos.modalidad === 'presencial'">
+                {{ datos.modalidad === 'online' ? 'Online' : 'Presencial' }}
+              </span>
+            </dd>
+
+            <dt class="col-sm-5">Fecha de inscripción</dt>
+            <dd class="col-sm-7 mb-0">{{ datos.fechaRegistro | date: 'dd/MM/yyyy HH:mm' }}</dd>
+          </dl>
+        }
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success" data-bs-dismiss="modal">Aceptar</button>
+      </div>
+    </div>
+  </div>
 </div>
+<!-- Fin del modal -->

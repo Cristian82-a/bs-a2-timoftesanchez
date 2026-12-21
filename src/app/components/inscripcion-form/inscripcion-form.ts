@@ -1,9 +1,13 @@
-import { Component, inject } from '@angular/core';
-import { JsonPipe } from '@angular/common';
+import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { CURSOS } from '../../data/cursos';
-import { dniValidator, edadMinimaValidator } from '../../validators/validadores';
+import { CURSOS, buscarCurso } from '../../data/cursos';
+import { calcularEdad, dniValidator, edadMinimaValidator } from '../../validators/validadores';
 import { InscripcionesService } from '../../services/inscripciones-service';
+import { Inscripcion } from '../../models/inscripcion';
+
+// El JavaScript de Bootstrap se carga desde angular.json ("scripts") como variable global
+declare const bootstrap: any;
 
 const EDAD_MINIMA = 16;
 
@@ -34,7 +38,7 @@ const MENSAJES_FORMATO: Record<string, string> = {
 
 @Component({
   selector: 'app-inscripcion-form',
-  imports: [ReactiveFormsModule, JsonPipe],
+  imports: [ReactiveFormsModule, DatePipe],
   templateUrl: './inscripcion-form.html',
   styleUrl: './inscripcion-form.css'
 })
@@ -42,7 +46,14 @@ export class InscripcionForm {
   // Servicio compartido donde se guardan las inscripciones
   private readonly servicio = inject(InscripcionesService);
 
+  // Referencia al modal del HTML (#modalResumen)
+  private readonly modalResumen = viewChild.required<ElementRef<HTMLElement>>('modalResumen');
+
   readonly cursos = CURSOS;
+
+  // Última inscripción enviada (para el modal y el alert)
+  readonly ultimaInscripcion = signal<Inscripcion | null>(null);
+  readonly mostrarExito = signal(false);
 
   readonly form = new FormGroup({
     nombre: new FormControl('', {
@@ -117,13 +128,40 @@ export class InscripcionForm {
     return 'El valor introducido no es válido.';
   }
 
+  // Ayudas para mostrar datos en el modal y en el alert
+  nombreCurso(id: string): string {
+    return buscarCurso(id)?.nombre ?? id;
+  }
+
+  detalleCurso(id: string): string {
+    const curso = buscarCurso(id);
+    return curso ? `${curso.horas} horas · ${curso.precio} €` : '';
+  }
+
+  edad(fecha: string): number {
+    return calcularEdad(fecha);
+  }
+
   enviar(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
-    // Guarda la inscripción en el servicio y vacía el formulario
-    this.servicio.agregar(this.form.getRawValue());
+    // 1. Guarda la inscripción en el servicio
+    const nueva = this.servicio.agregar(this.form.getRawValue());
+
+    // 2. Prepara el resumen y el alert de éxito
+    this.ultimaInscripcion.set(nueva);
+    this.mostrarExito.set(true);
+
+    // 3. Vacía el formulario
     this.form.reset();
+
+    // 4. Abre el modal con el JavaScript de Bootstrap
+    bootstrap.Modal.getOrCreateInstance(this.modalResumen().nativeElement).show();
+  }
+
+  cerrarAlerta(): void {
+    this.mostrarExito.set(false);
   }
 }
